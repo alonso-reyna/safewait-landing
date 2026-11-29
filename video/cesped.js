@@ -1,7 +1,7 @@
 // Césped de la maqueta de madera (look=madera): pasto sintético verde olivo, de grano fino como el flock de la maqueta física.
 // Tiñe la franja delantera que ya trae el CAD (detalleGrama, clase 'grass') y agrega las dos franjas de la plataforma
 // trasera (acera), a la izquierda y a la derecha de la caseta; la de la derecha rodea el módulo del teclado.
-// Las franjas nuevas cuelgan de la pieza que tienen debajo: se arman, se barren y se separan en la vista explotada con ella.
+// Las franjas nuevas son parte de la pieza de la acera: se arman, se barren, se separan y se vuelven fantasma con ella.
 import * as THREE from 'three';
 
 const TILE = 30;        // cm por repetición de la textura (igual que boxUV del CAD: 1/300 por mm)
@@ -58,38 +58,32 @@ export function cesped(stage) {
   const nom = m => m.name || (m.parent && m.parent.name) || '';
   const busca = re => stage.meshes.find(m => re.test(nom(m)));
   const acera = busca(/^acera/), piso = busca(/^PisoHut/), mod = busca(/^mod_front/);
-  if (!acera) return;
+  const pieza = acera && stage.pieces.find(p => p.obj === acera || p.meshes.includes(acera));
+  if (!pieza) return;
   stage.root.updateMatrixWorld(true);
   const caja = m => new THREE.Box3().setFromObject(m);
   const box = caja(acera), hut = piso ? caja(piso) : null, kb = mod ? caja(mod) : null;
-  const muros = new THREE.Box3();   // muros de la caseta por fuera (postes y muros exteriores)
-  for (const m of stage.meshes) if (/^(poster|frontOuter|backOuter|leftOuter)/.test(nom(m))) muros.union(caja(m));
-  // valores del CAD por si cambian los nombres: piso de la caseta x −24.45 a 10.21, z −26.27 a −10.81; muros x −23.45 a 9.21;
+  // valores del CAD por si cambian los nombres: piso de la caseta x −24.45 a 10.21 con frente en z −10.81;
   // módulo del teclado x 15.23 a 23.23 con fondo en z −24.15
-  const hx1 = hut ? hut.min.x : -24.45, hx2 = hut ? hut.max.x : 10.21, hz1 = hut ? hut.min.z : -26.27, frente = hut ? hut.max.z : -10.81;
-  const wx1 = muros.isEmpty() ? -23.45 : muros.min.x, wx2 = muros.isEmpty() ? 9.21 : muros.max.x;
+  const hx1 = hut ? hut.min.x : -24.45, hx2 = hut ? hut.max.x : 10.21, frente = hut ? hut.max.z : -10.81;
   const mx1 = kb ? kb.min.x : 15.23, mx2 = kb ? kb.max.x : 23.23, mFondo = -24.15;
   const x1 = box.min.x + ORILLA, x2 = box.max.x - ORILLA, z1 = box.min.z + ORILLA, y = box.max.y;
 
-  // cada lámina cuelga de la pieza que tiene debajo: la acera, o el piso de la caseta en el borde que sobresale de los muros
-  const pon = (base, formas) => {
-    const pieza = base && stage.pieces.find(p => p.obj === base || p.meshes.includes(base));
-    if (!pieza) return;
-    const inv = base.matrixWorld.clone().invert();
-    for (const f of formas) {
-      const m = new THREE.Mesh(lamina(f, y).applyMatrix4(inv), R);
-      m.castShadow = false; m.receiveShadow = true; m.name = 'cesped';
-      m.userData.cls = 'grass'; m.userData.clip = base.userData.clip;
-      base.add(m); stage.meshes.push(m); pieza.meshes.push(m);
-    }
-  };
-  pon(acera, [
-    // detrás de la caseta llegan hasta la línea de sus muros, para seguir derecho con el borde del piso
-    [[x1, z1], [wx1, z1], [wx1, hz1], [hx1, hz1], [hx1, frente], [x1, frente]],                                             // izquierda
-    [[wx2, z1], [x2, z1], [x2, frente], [mx2, frente], [mx2, mFondo], [mx1, mFondo], [mx1, frente], [hx2, frente], [hx2, hz1], [wx2, hz1]], // derecha
-  ]);
-  if (hut) pon(piso, [
-    [[hx1, hz1], [wx1, hz1], [wx1, frente], [hx1, frente]],
-    [[wx2, hz1], [hx2, hz1], [hx2, frente], [wx2, frente]],
-  ]);
+  // el borde del piso de la caseta (otra pieza, otra capa de la vista explotada) se queda en MDF: ahí una tira de pasto
+  // flotaría suelta al separar la maqueta
+  const formas = [
+    [[x1, z1], [hx1, z1], [hx1, frente], [x1, frente]],                                                       // izquierda
+    [[hx2, z1], [x2, z1], [x2, frente], [mx2, frente], [mx2, mFondo], [mx1, mFondo], [mx1, frente], [hx2, frente]], // derecha
+  ];
+  const inv = acera.matrixWorld.clone().invert(), depthOnly = new THREE.MeshBasicMaterial({ colorWrite: false });
+  for (const f of formas) {
+    const m = new THREE.Mesh(lamina(f, y).applyMatrix4(inv), R);
+    m.castShadow = false; m.receiveShadow = true; m.name = 'cesped';
+    m.userData.cls = 'grass'; m.userData.clip = acera.userData.clip;
+    acera.add(m); stage.meshes.push(m); pieza.meshes.push(m);
+    // copia que solo escribe profundidad, como las del pedestal: con la plataforma translúcida y separada se ordena igual que ella
+    const gh = new THREE.Mesh(m.geometry, depthOnly);
+    gh.renderOrder = 1; gh.visible = false; gh.raycast = () => {};
+    m.add(gh); stage.ghosts.push(gh);
+  }
 }

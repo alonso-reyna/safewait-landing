@@ -148,7 +148,9 @@ export function setupPitch(c) {
   let girl = null, fea = null, feoOn = false, ocultos = null, soloImp = false;
   // cuánto se aparta cada detalle con la vista separada, en el orden en que se crean: banca (con el piso), pinitos (con la
   // banqueta), teclado (sobre su tapa) y repisa del SOS (con el muro del fondo)
-  const SIGUE = [[0, EX.floor, 0], [0, EX.walk, 0], [0, EX.lid + 4, 0], [0, EX.wall, -3]];
+  // (en la de madera los pinitos se separan como pieza propia: suben un poco más que la banqueta y salen hacia el frente,
+  // lejos del piso de la caseta; la azul se queda como estaba)
+  const SIGUE = [[0, EX.floor, 0], CON_BASE ? [0, EX.walk + 3, 5] : [0, EX.walk, 0], [0, EX.lid + 4, 0], [0, EX.wall, -3]];
   const caseta = [];
   // piezas impresas en 3D (barrotes con su cremallera, esquinas del techo, las dos hojas de la puerta con su retícula,
   // los cuatro postes de la caseta y polea) y todo lo que no lo es
@@ -291,7 +293,9 @@ export function setupPitch(c) {
     // separada ocupa más alto: la cámara la ve de más lejos y más abajo, y se acerca conforme se junta
     if (exK > 0) { P.pos.sub(P.tgt).multiplyScalar(1 + .6 * exK).add(P.tgt); P.vo[1] -= .15 * H * exK; }
     roofG.position.y = ROOF_UP * P.lift; roofG.visible = P.lift < .998;
-    details.update(TOTAL, SCALE);
+    // los detalles, ya revelados del todo: con TOTAL los pinitos (los últimos del armado, y el techo no cuenta en TOTAL) se
+    // quedaban al 97 %, con su plano de corte activo, y al separarse hacia arriba se cortaban
+    details.update(1e3, SCALE);
 
     const s = view.state;
     s.night = Math.min(1, .92 * P.night); s.dark = Math.min(1, P.night); s.lamp = P.lamp;
