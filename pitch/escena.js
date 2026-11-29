@@ -166,8 +166,6 @@ export function setupPitch(c) {
   // (la puerta y los postes ya son del alto de la caseta: crecen solo una fracción, GRANDE_ALTAS, para no salirse de ella)
   const GRANDE = 2, GRANDE_ALTAS = 1.3;
   let grandeK = 1;
-  // las esquinas del techo son rojas en la maqueta, pero en esa slide van en café: su material se tiñe con el foco y regresa al quitarlo
-  const ESQ = stage.M.real.corner, ESQ_ROJO = ESQ.color.clone(), ESQ_CAFE = new THREE.Color(0x7a4a26);
   { stage.root.updateMatrixWorld(true);
     const c0 = m => { m.o.geometry.computeBoundingBox(); return m.o.geometry.boundingBox.getCenter(V(0, 0, 0)).applyMatrix4(m.o.matrixWorld); };
     const cs = imp.map(c0), media = (cls, k) => { const l = cs.filter((_, i) => imp[i].cls === cls); return l.reduce((a, p) => a + p[k], 0) / (l.length || 1); };
@@ -381,7 +379,6 @@ export function setupPitch(c) {
     // foco: primero solo las piezas impresas, que se copian nítidas a su lienzo; luego la escena completa, que se desenfoca
     const foco = P.foco > .01;
     grandeK = 1 + (GRANDE - 1) * smooth(clamp(P.foco));
-    ESQ.color.copy(ESQ_ROJO).lerp(ESQ_CAFE, smooth(clamp(P.foco)));
     if (foco) {
       soloImp = true; stage.render(now, 0); soloImp = false;
       if (fc.width !== el.gl.width || fc.height !== el.gl.height) { fc.width = el.gl.width; fc.height = el.gl.height; }

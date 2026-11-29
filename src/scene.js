@@ -208,7 +208,7 @@ export class Stage {
         wall: std({ map: plyTex, roughness: .82 }),
         frame: std({ color: 0xf4f2ee, roughness: .5 }),
         floor: std({ map: mdfTex, roughness: .92 }),
-        corner: std({ color: 0xd6300f, roughness: .55 }),
+        corner: std({ color: 0x7a4a26, roughness: .55 }),   // esquinas del techo, impresas en 3D: café
         keypad: std({ color: 0x2a2a2a, roughness: .7 }),
         bars: std({ color: 0xf2f1ee, roughness: .45 }),
         pulley: std({ color: 0xe08a2c, roughness: .5 }),
