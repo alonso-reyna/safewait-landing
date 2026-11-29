@@ -15,15 +15,16 @@ import fEmbarazada from './personas/embarazada.jpg';
 import fNino from './personas/nino.jpg';
 import fJose from './personas/jose.jpg';
 import { flotantes } from './flotan.js';
+import { tarjeta } from './tarjeta.js';
 
 // Los cinco nodos (en el orden de TEAM): el beneficio para el pitch, y para la maqueta su sensor y su actuador
 // con el modelo que da el reporte de la Etapa 4 (piezas: sus modelos 3D en componentes.js, que flotan sobre las tarjetas).
 const NODOS = [
-  { name: 'Iluminación', anchor: 'light', title: 'La luz se enciende sola cuando oscurece.', sensor: ['Fotorresistencia', 'LDR'], act: ['Tira LED', 'WS2812B'], piezas: ['ldr', 'tira'], event: 'Luces encendidas' },
+  { name: 'Iluminación', anchor: 'light', title: 'Luz inteligente que alumbra cuando oscurece.', sensor: ['Fotorresistencia', 'LDR'], act: ['Tira LED', 'WS2812B'], piezas: ['ldr', 'tira'], event: 'Luces encendidas' },
   { name: 'SOS', anchor: 'sos', title: 'Presionas y suena la alarma.', sensor: ['Sensor de fuerza', 'FSR 402'], act: ['Buzzer', 'Activo de 5 V'], piezas: ['fsr', 'buzzer'], event: 'Alerta activada' },
   { name: 'Acceso', anchor: 'door', title: 'La puerta abre solo con tarjeta autorizada.', sensor: ['Lector NFC', 'MFRC522'], act: ['Servomotor', 'MG90S'], piezas: ['rfid', 'servo'], event: 'Tarjeta autorizada' },
   { name: 'Ruta', anchor: 'route', title: 'La pantalla te dice qué camión llegó.', sensor: ['Sensor de color', 'TCS3200'], act: ['Pantalla OLED', 'SSD1306'], piezas: ['color', 'oled'], bruma: true, event: 'Ruta 2 detectada' },
-  { name: 'Barrotes', anchor: 'bars', title: 'Con una clave, los barrotes protegen la caseta.', sensor: ['Teclado 4x4', 'Keypad'], act: ['Motor a pasos', '28BYJ-48'], piezas: ['teclado', 'motor'], event: 'Barrotes arriba' },
+  { name: 'Barrotes', anchor: 'bars', title: 'Sistema de seguridad para mantenimiento o emergencias.', sensor: ['Teclado 4x4', 'Keypad'], act: ['Motor a pasos', '28BYJ-48'], piezas: ['teclado', 'motor'], event: 'Barrotes arriba' },
 ];
 // quiénes corren más riesgo al esperar solos (reporte de la Etapa 4: mujeres, adultos mayores, niños y estudiantes).
 // pos y zoom encuadran la cara de cada foto en su tarjeta
@@ -131,7 +132,7 @@ const cotas = [...cotasEl.children].map(g => ({ l: [...g.querySelectorAll('line'
 const COTA_PTS = COTAS.flatMap(c => [c.a, c.b, c.a.map((v, i) => v + c.d[i]), c.b.map((v, i) => v + c.d[i])]);
 // el equipo se presenta: una marca de color, el nombre y su rol, sin recuadros
 $('#quienes').innerHTML = TEAM.map((p, i) => `<li style="--i:${i}"><i></i><b>${p.name}</b><span>${p.extra}</span></li>`).join('');
-$('#equipo').innerHTML = TEAM.map(p => `<li><b>${p.name}</b><span>${p.extra}, ${p.area}</span></li>`).join('') + `<li><b>${TEACHERS}</b><span>Profesoras</span></li>`;
+$('#equipo').innerHTML = TEAM.map(p => `<li><b>${p.name}</b><span>${p.extra}, ${p.area}</span></li>`).join('') + `<li class="profes"><b>${TEACHERS}</b><span>Profesoras</span></li>`;
 $('#dashBtn').href = DASHBOARD_URL;
 
 // títulos por renglones (cada uno sube detrás de su máscara) y retraso de entrada de cada bloque
@@ -151,6 +152,7 @@ const ready = f => new Promise(done => { const t = setInterval(() => { if (api(f
 
 // los componentes reales de cada nodo, flotando sobre su tarjeta (solo en las slides donde cada quien presenta el suyo)
 let flota = null;   // se crea ya con las tipografías cargadas (sus texturas llevan texto)
+const credencial = tarjeta(deck, { acceso: 1, 'm-acceso': .86 });   // la tarjeta SafeWait que hace tap en el lector de la puerta (tarjeta.js)
 
 let lookK = 0, lookTo = 0, lastNight = -1, lastLook = -1, lastMs = 0, tSlide = 0;
 const sm = (t, a, b) => smooth(clamp((t - a) / (b - a)));
@@ -177,6 +179,7 @@ function draw(t) {
   if (k > .001 && M) { const m = M.render(t, FIJO); if (m && (k >= .5 || !info)) info = m; }
   if (info) { tint(info.night, k); deck.style.setProperty('--velo', info.velo.toFixed(3)); }
   if (flota) flota.draw(t, info, FIJO);
+  credencial.draw(previa ? null : id, u, k < .5 ? A : M || A, FIJO);
   // la situación: la seguridad baja de 100 a 0 en tres escalones, uno por cada cosa que falta (mismos tiempos que index.html)
   if (id === 'situacion') {
     const v = 100 - 33 * sm(u, 9.3, 10.2) - 33 * sm(u, 10.7, 11.6) - 34 * sm(u, 12.1, 13);

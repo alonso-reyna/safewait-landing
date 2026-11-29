@@ -92,7 +92,14 @@ section { position: relative; }
 .nav a.on { color: var(--navy); }
 .nav a.on::before { background: var(--navy); border-color: var(--navy); }
 .top .btn { height: 38px; font-size: 14px; padding: 0 16px; }
-@media (max-width: 1020px) { .nav { display: none; } .top .btn { margin-left: auto; } }
+/* acceso sutil al pitch, junto al botón principal */
+.pitch-link { display: inline-flex; align-items: center; gap: 6px; height: 34px; margin: 0 6px 0 8px; padding: 0 13px 0 11px; border: 1px solid #d7dde5; border-radius: 999px; font-size: 13.5px; font-weight: 500; color: var(--muted); text-decoration: none; transition: color .2s, border-color .2s, background .35s; }
+.pitch-link svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+.pitch-link svg path:nth-of-type(1) { fill: currentColor; stroke: none; }
+.pitch-link:hover { color: var(--navy); border-color: var(--navy); }
+html.night .pitch-link { color: #9fb0cf; border-color: rgba(255, 255, 255, .18); }
+html.night .pitch-link:hover { color: #fff; border-color: rgba(255, 255, 255, .5); }
+@media (max-width: 1020px) { .nav { display: none; } .pitch-link { margin-left: auto; } }
 
 /* hero */
 .hero { min-height: 100svh; padding-top: var(--head); display: flex; align-items: center; overflow: visible; }

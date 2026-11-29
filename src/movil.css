@@ -54,6 +54,15 @@ img, svg, canvas { display: block; }
 }
 .bar { padding: 0 5px 0 12px; gap: 8px; }
 .bar-logo { flex: none; border-radius: 8px; }
+/* acceso sutil al pitch: solo en pantalla ancha, al final de la barra */
+.bar-pitch { display: none; }
+@media (min-width: 821px) {
+  .bar-pitch { flex: none; display: inline-flex; align-items: center; gap: 4px; height: 34px; margin-right: 6px; padding: 0 12px 0 14px; border-left: 1px solid rgba(255, 255, 255, .14); font: 500 13px/1 var(--f-body); color: #9fb0cf; text-decoration: none; transition: color .25s; }
+  .bar-pitch svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .bar-pitch:hover { color: #fff; }
+  html[data-tema="claro"] .bar-pitch { color: #6b768c; border-left-color: rgba(22, 38, 96, .14); }
+  html[data-tema="claro"] .bar-pitch:hover { color: var(--navy); }
+}
 .stops { position: relative; flex: 1; min-width: 0; height: 42px; display: flex; align-items: stretch; }
 .stops a { position: relative; z-index: 1; flex: 1 1 auto; padding: 0 6px; display: flex; align-items: center; justify-content: center; border-radius: 21px; font: 600 13px/1 var(--f-body); color: #d5def0; white-space: nowrap; transition: color .3s; }
 .stops a.on { color: #fff; }

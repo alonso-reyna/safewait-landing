@@ -10,6 +10,7 @@ import { makeBus } from '../src/bus.js';
 import { buildDetails, doorGrids, KEYPAD_TOP } from '../src/detail.js';
 import { makeWave } from '../src/fx.js';
 import { DUR, T, CODE, LABELS, MOVES } from './guion.js';
+import { cesped } from './cesped.js';
 
 const params = new URLSearchParams(location.search);
 const MADERA = params.get('look') === 'madera';   // look del póster: madera y materiales de la maqueta física
@@ -78,6 +79,7 @@ for (const m of stage.meshes) {
   stage.oledTex.needsUpdate = true;
 }
 await stage.load('/models/safewait.glb');
+if (MADERA) cesped(stage);   // pasto sintético como el de la maqueta física
 const details = buildDetails(stage, MADERA ? { tone: 0xd8bf96, leaf: 0x4f8a3c, trunk: 0x7a5a3a, real: true } : {});
 { // repisa bajo el sensor del SOS
   const g = new THREE.Group(), geo = new THREE.BoxGeometry(2.5, 0.3, 3.6);

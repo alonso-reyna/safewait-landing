@@ -83,6 +83,7 @@ app.innerHTML = `
 <nav class="bar glass glass-d" aria-label="Secciones">
   <a class="bar-logo" href="#inicio" aria-label="SafeWait, ir al inicio"><img src="/safewait-logo.svg" alt="" width="28" height="28"></a>
   <div class="stops"><span class="lens" aria-hidden="true"></span>${STOPS.map(([id, t]) => `<a href="#${id}" data-stop="${id}">${t}</a>`).join('')}</div>
+  <a class="bar-pitch" href="/pitch/" aria-label="Ver el pitch de SafeWait">Pitch<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
 </nav>
 
 <main>

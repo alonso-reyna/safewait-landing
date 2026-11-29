@@ -60,7 +60,7 @@ const POSES = {
   escala: t => ({ cam: 'lado', cam2: 'ladoB', camK: sm(t, .2, 2.4), ang: -.12 * sm(t, .2, 2.4) }),
   mdf: () => ({ cam: 'abiertoB', explode: 1, sway: .04 }),
   // las piezas impresas: sigue separada, la cámara se acerca, todo lo demás se desenfoca y pierde el color (foco),
-  // y los barrotes y las esquinas del techo se ven más grandes de lo que son (GRANDE)
+  // y los barrotes, las esquinas del techo (en café), la puerta y los postes se ven más grandes de lo que son (GRANDE)
   impresas: () => ({ cam: 'impresas', explode: 1, sway: .03, foco: 1 }),
   // la base se vuelve translúcida y cinco NodeMCU orbitan la maqueta (mcu)
   oculto: () => ({ cam: 'ladoB', zoom: 1.2, xray: 1, ang: .16, sway: .04, mcu: 1 }),
@@ -150,23 +150,32 @@ export function setupPitch(c) {
   // banqueta), teclado (sobre su tapa) y repisa del SOS (con el muro del fondo)
   const SIGUE = [[0, EX.floor, 0], [0, EX.walk, 0], [0, EX.lid + 4, 0], [0, EX.wall, -3]];
   const caseta = [];
-  // piezas impresas en 3D (barrotes con su cremallera, esquinas del techo y polea) y todo lo que no lo es
+  // piezas impresas en 3D (barrotes con su cremallera, esquinas del techo, las dos hojas de la puerta con su retícula,
+  // los cuatro postes de la caseta y polea) y todo lo que no lo es
   const IMPRESA = new Set(['corner', 'hl_bars_bars']), noImp = [], imp = [];
-  { const es = o => { for (let q = o; q; q = q.parent) if (q.userData && IMPRESA.has(q.userData.cls)) return q.userData.cls; return null; };
+  { const es = o => { for (let q = o; q; q = q.parent) {
+      if (q === stage.doorL || q === stage.doorR) return 'puerta';
+      if (/^poster/.test(q.name || '')) return 'poste';   // en el CAD los postes se llaman poster_12 a poster_15
+      if (q.userData && IMPRESA.has(q.userData.cls)) return q.userData.cls;
+    } return null; };
     stage.root.traverse(o => { if (!o.isMesh && !o.isLine) return; const c = es(o); if (!c) noImp.push(o); else if (o.isMesh) imp.push({ o, cls: c }); }); }
   // en esa slide se ven más grandes de lo que son: cada grupo (los barrotes de un lado, las dos esquinas de un lado) crece desde su centro.
   // Se hace sobre la matriz ya calculada, justo al dibujar, así no estorba a la vista separada ni al movimiento de los barrotes
-  const GRANDE = 2;
+  // (la puerta y los postes ya son del alto de la caseta: crecen solo una fracción, GRANDE_ALTAS, para no salirse de ella)
+  const GRANDE = 2, GRANDE_ALTAS = 1.3;
   let grandeK = 1;
+  // las esquinas del techo son rojas en la maqueta, pero en esa slide van en café: su material se tiñe con el foco y regresa al quitarlo
+  const ESQ = stage.M.real.corner, ESQ_ROJO = ESQ.color.clone(), ESQ_CAFE = new THREE.Color(0x7a4a26);
   { stage.root.updateMatrixWorld(true);
     const c0 = m => { m.o.geometry.computeBoundingBox(); return m.o.geometry.boundingBox.getCenter(V(0, 0, 0)).applyMatrix4(m.o.matrixWorld); };
     const cs = imp.map(c0), media = (cls, k) => { const l = cs.filter((_, i) => imp[i].cls === cls); return l.reduce((a, p) => a + p[k], 0) / (l.length || 1); };
-    imp.forEach((m, i) => { const mx = media(m.cls, 'x'); m.g = m.cls + (cs[i].x > mx); m.c = m.o.geometry.boundingBox.getCenter(V(0, 0, 0)); }); }
+    // la puerta crece entera (si cada hoja creciera sola se encimarían) y cada poste desde su propio centro
+    imp.forEach((m, i) => { const mx = media(m.cls, 'x'); m.g = m.cls === 'puerta' ? 'puerta' : m.cls === 'poste' ? 'poste' + i : m.cls + (cs[i].x > mx); m.f = m.cls === 'puerta' || m.cls === 'poste' ? (GRANDE_ALTAS - 1) / (GRANDE - 1) : 1; m.c = m.o.geometry.boundingBox.getCenter(V(0, 0, 0)); }); }
   const gc = {}, gm = new THREE.Matrix4(), gv = V(0, 0, 0);
   function agranda() {
     for (const k in gc) gc[k].n = 0;
     for (const m of imp) { const g = gc[m.g] ||= { p: V(0, 0, 0), n: 0 }; if (!g.n) g.p.set(0, 0, 0); g.p.add(gv.copy(m.c).applyMatrix4(m.o.matrixWorld)); g.n++; }
-    for (const m of imp) { const g = gc[m.g]; gv.copy(g.p).divideScalar(g.n); gm.makeScale(grandeK, grandeK, grandeK).setPosition(gv.x * (1 - grandeK), gv.y * (1 - grandeK), gv.z * (1 - grandeK)); m.o.matrixWorld.premultiply(gm); }
+    for (const m of imp) { const g = gc[m.g], k = 1 + (grandeK - 1) * m.f; gv.copy(g.p).divideScalar(g.n); gm.makeScale(k, k, k).setPosition(gv.x * (1 - k), gv.y * (1 - k), gv.z * (1 - k)); m.o.matrixWorld.premultiply(gm); }
   }
   // su copia nítida va en un lienzo aparte, encima del de la escena (que se desenfoca)
   const fc = document.createElement('canvas'), fg = fc.getContext('2d');
@@ -368,6 +377,7 @@ export function setupPitch(c) {
     // foco: primero solo las piezas impresas, que se copian nítidas a su lienzo; luego la escena completa, que se desenfoca
     const foco = P.foco > .01;
     grandeK = 1 + (GRANDE - 1) * smooth(clamp(P.foco));
+    ESQ.color.copy(ESQ_ROJO).lerp(ESQ_CAFE, smooth(clamp(P.foco)));
     if (foco) {
       soloImp = true; stage.render(now, 0); soloImp = false;
       if (fc.width !== el.gl.width || fc.height !== el.gl.height) { fc.width = el.gl.width; fc.height = el.gl.height; }
