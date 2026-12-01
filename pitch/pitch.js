@@ -19,12 +19,16 @@ import { tarjeta } from './tarjeta.js';
 
 // Los cinco nodos (en el orden de TEAM): el beneficio para el pitch, y para la maqueta su sensor y su actuador
 // con el modelo que da el reporte de la Etapa 4 (piezas: sus modelos 3D en componentes.js, que flotan sobre las tarjetas).
+// rf: sus requerimientos funcionales [qué pasa, cuándo]; salen con un "siguiente" en la slide de quien lo presenta. Sin rf, esa slide no tiene segundo paso.
 const NODOS = [
-  { name: 'Iluminación', anchor: 'light', title: 'Luz inteligente que alumbra cuando oscurece.', sensor: ['Fotorresistencia', 'LDR'], act: ['Tira LED', 'WS2812B'], piezas: ['ldr', 'tira'], event: 'Luces encendidas' },
+  { name: 'Iluminación', anchor: 'light', title: 'Luz inteligente que alumbra cuando oscurece.', sensor: ['Fotorresistencia', 'LDR'], act: ['Tira LED', 'WS2812B'], piezas: ['ldr', 'tira'], event: 'Luces encendidas',
+    rf: [['Enciende con un fade de 1 s', 'Luz bajo el umbral durante 2 s'], ['Se apaga', 'Luz sobre el umbral durante 2 s'], ['El estado no cambia', 'Cambio de luz de menos de 2 s'], ['Guarda un registro', 'En cada cambio de estado y cada 5 min']] },
   { name: 'SOS', anchor: 'sos', title: 'Presionas y suena la alarma.', sensor: ['Sensor de fuerza', 'FSR 402'], act: ['Buzzer', 'Activo de 5 V'], piezas: ['fsr', 'buzzer'], event: 'Alerta activada' },
-  { name: 'Acceso', anchor: 'door', title: 'La puerta abre solo con tarjeta autorizada.', sensor: ['Lector NFC', 'MFRC522'], act: ['Servomotor', 'MG90S'], piezas: ['rfid', 'servo'], event: 'Tarjeta autorizada' },
+  { name: 'Acceso', anchor: 'door', title: 'La puerta abre solo con tarjeta autorizada.', sensor: ['Lector NFC', 'MFRC522'], act: ['Servomotor', 'MG90S'], piezas: ['rfid', 'servo'], event: 'Tarjeta autorizada',
+    rf: [['Se activa el servo', 'Con tarjeta válida'], ['La puerta abre', 'Unos 3 segundos'], ['Entrada negada', 'Con tarjeta inválida']] },
   { name: 'Ruta', anchor: 'route', title: 'La pantalla te dice qué camión llegó.', sensor: ['Sensor de color', 'TCS3200'], act: ['Pantalla OLED', 'SSD1306'], piezas: ['color', 'oled'], bruma: true, event: 'Ruta 2 detectada' },
-  { name: 'Barrotes', anchor: 'bars', title: 'Sistema de seguridad para mantenimiento o emergencias.', sensor: ['Teclado 4x4', 'Keypad'], act: ['Motor a pasos', '28BYJ-48'], piezas: ['teclado', 'motor'], event: 'Barrotes arriba' },
+  { name: 'Barrotes', anchor: 'bars', title: 'Sistema de seguridad para mantenimiento o emergencias.', sensor: ['Teclado 4x4', 'Keypad'], act: ['Motor a pasos', '28BYJ-48'], piezas: ['teclado', 'motor'], event: 'Barrotes arriba',
+    rf: [['Suben despacio, con rampa', 'Abajo, clave normal + ###'], ['Velocidad máxima, sin rampa', 'Abajo, clave de emergencia + #'], ['Bajan en modo tranquilo', 'Arriba, clave normal + #'], ['No se mueven y se registra', 'Clave incorrecta + #']] },
 ];
 // quiénes corren más riesgo al esperar solos (reporte de la Etapa 4: mujeres, adultos mayores, niños y estudiantes).
 // pos y zoom encuadran la cara de cada foto en su tarjeta
@@ -90,7 +94,7 @@ document.querySelectorAll('.slide.nodo').forEach(s => {
     ${demo ? `<ol class="cadena" data-a=".6">${paso('Sensor', d.sensor)}${paso('Control', ['NodeMCU', 'ESP8266'], 'mcu')}${paso('Actuador', d.act)}</ol>`
       : `<p class="sub" data-a=".5">${d.title}</p>${n === 4 ? MAPA : ''}
     <div class="pasos" data-a=".8">${NODOS.map((_, i) => `<i class="${i + 1 < n ? 'hecho' : i + 1 === n ? 'aqui' : ''}"></i>`).join('')}</div>`}
-  </div>`;
+  </div>${demo && d.rf ? `<ol class="rf">${d.rf.map(([b, c], i) => `<li style="--i:${i}"><i>RF${i + 1}</i><div><b>${b}</b><span>${c}</span></div></li>`).join('')}</ol>` : ''}`;
 });
 // los pasos de las 10:00 a las 10:15: cinco huellas de zapato, con la punta hacia abajo
 document.querySelectorAll('.huellas').forEach(h => { h.innerHTML = Array.from({ length: 5 }, (_, i) => `<svg style="--i:${i}" viewBox="0 0 10 16"><ellipse cx="5" cy="2.3" rx="2.3" ry="2.1"/><ellipse cx="5" cy="11.2" rx="3.9" ry="4.7"/></svg>`).join(''); });
@@ -218,21 +222,23 @@ let previa = false;   // la slide está en su título previo (data-antes) y espe
 const SOLO_LOGO = !FIJO;
 const centra = () => portada.style.setProperty('--cx', (deck.clientWidth / 2 - portada.querySelector('.col').offsetLeft - 1.14 * logo0.offsetWidth / 2).toFixed(1) + 'px');   // 1.14: la escala del logo solo (pitch.css)
 addEventListener('resize', centra);
-function show(i, instant = false) {
+// fin: la slide entra ya con sus requerimientos (al regresar desde la siguiente)
+function show(i, instant = false, fin = false) {
   i = Math.max(0, Math.min(slides.length - 1, i));
   const s = slides[i], prev = slides[idx];
-  if (prev !== s) { prev.classList.remove('on', 'pre'); prev.classList.add('out'); setTimeout(() => prev.classList.remove('out'), 450); }
+  if (prev !== s) { prev.classList.remove('on', 'pre'); prev.classList.add('out'); setTimeout(() => { prev.classList.remove('out'); if (slides[idx] !== prev) prev.classList.remove('con-rf'); }, 450); }
   idx = i;
   portada.classList.toggle('abierta', !SOLO_LOGO);
   previa = !FIJO && !!s.dataset.antes;
-  s.classList.remove('out'); s.classList.toggle('pre', previa); s.classList.toggle('on', !previa);
+  const conRf = fin && tieneRf(s);
+  s.classList.remove('out'); s.classList.toggle('con-rf', conRf); s.classList.toggle('pre', previa); s.classList.toggle('on', !previa);
   lookTo = s.dataset.look === 'madera' ? 1 : 0;
   if (instant || FIJO) lookK = lookTo;
   const t = FIJO ? 0 : now();
   tSlide = t;
   for (const f of [fA, fM]) { const a = api(f); if (a) a.go(previa ? s.dataset.antes : s.dataset.pose || s.dataset.id, t, instant); }
   if (i === 0 && SOLO_LOGO) { const a = api(fA); if (a) a.reset(); }   // la maqueta no se ve en la portada
-  if (flota) flota.show(s.dataset.id, t, instant || FIJO);
+  if (flota) flota.show(conRf ? null : s.dataset.id, t, instant || FIJO);
   const part = s.dataset.part;
   if (!(part in inicio) && (part !== 'pitch' || i > 0)) inicio[part] = now();
   partes.forEach(p => p.classList.toggle('aqui', p.dataset.part === part));
@@ -246,14 +252,28 @@ function show(i, instant = false) {
   if (FIJO) draw(+s.dataset.shot || 6);   // sin reloj: cada slide se dibuja en su cuadro final
 }
 
-// siguiente: una slide con título previo primero lo quita y empieza; las demás pasan a la que sigue
+// los requerimientos de un nodo: las piezas y sus tarjetas se van y entran los RF (o al revés). La maqueta sigue como iba
+const tieneRf = s => !!s.querySelector('.rf');
+function requerimientos(si) {
+  const s = slides[idx];
+  s.classList.toggle('con-rf', si);
+  if (flota) flota.show(si ? null : s.dataset.id, FIJO ? 0 : now(), FIJO);
+}
+// siguiente: una slide con título previo primero lo quita y empieza, una con requerimientos primero los revela; las demás pasan a la que sigue
 function avanza() {
   if (previa) {   // el título previo se va y la slide empieza de cero
     const s = slides[idx]; previa = false; s.classList.remove('pre'); s.classList.add('on'); tSlide = now();
     for (const f of [fA, fM]) { const a = api(f); if (a) a.go(s.dataset.pose || s.dataset.id, tSlide); }
     return;
   }
+  const s = slides[idx];
+  if (tieneRf(s) && !s.classList.contains('con-rf')) { requerimientos(true); return; }
   show(idx + 1);
+}
+// anterior: lo mismo, en sentido contrario
+function regresa() {
+  if (slides[idx].classList.contains('con-rf')) requerimientos(false);
+  else show(idx - 1, false, idx > 0);
 }
 // R: todo como al abrir. Primera slide y los cronómetros en cero
 function reset() {
@@ -287,7 +307,7 @@ addEventListener('keydown', e => {
   const k = e.key;
   if ((k === 'Enter' || k === ' ') && e.target.closest && e.target.closest('.boton')) return;   // sobre el botón del dashboard, lo abren
   if (k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || k === ' ' || k === 'Enter') { e.preventDefault(); avanza(); }
-  else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp' || k === 'Backspace') { e.preventDefault(); show(idx - 1); }
+  else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp' || k === 'Backspace') { e.preventDefault(); regresa(); }
   else if (k === 'Home') show(0);
   else if (k === 'End') show(slides.length - 1);
   else if (k === 'f' || k === 'F') completa();
@@ -297,7 +317,7 @@ addEventListener('keydown', e => {
 deck.addEventListener('click', e => {
   if (e.target.closest('a, .esquina')) return;   // ni las ligas ni la esquina del botón de pantalla completa cambian de slide
   const r = deck.getBoundingClientRect();
-  if ((e.clientX - r.left) / r.width < .12) show(idx - 1); else avanza();
+  if ((e.clientX - r.left) / r.width < .12) regresa(); else avanza();
 });
 addEventListener('hashchange', () => { const n = parseInt(location.hash.slice(1), 10); if (n && n - 1 !== idx) show(n - 1); });
 
