@@ -29,9 +29,9 @@ const NODOS = [
     ] },
   { name: 'SOS', anchor: 'sos', title: 'Presionas y suena la alarma.', sensor: ['Sensor de fuerza', 'FSR 402'], act: ['Buzzer', 'Activo de 5 V'], piezas: ['fsr', 'buzzer'], event: 'Alerta activada',
     rf: [
-      'Al **mantener presionado** el sensor de fuerza (lectura mayor a 800) durante **al menos 1 segundo**, el buzzer **se activa** en menos de 1 segundo después de cumplirse ese tiempo.',
-      'Si el sensor se presiona por **menos de 1 segundo**, el buzzer **no se activa**, para evitar activaciones accidentales.',
-      'Una vez activado, el buzzer suena de forma **intermitente** (500 ms encendido y 500 ms apagado) **durante 10 segundos** y después **se apaga automáticamente**.',
+      'Un **roce o toque breve** en el FSR **no activa el buzzer**, ya que evita falsas alarmas por contacto accidental (alguien que se recarga, un objeto que lo golpea o una mano que pasa), y así la alarma solo suena cuando hay una emergencia real.',
+      'Si el FSR se **presiona con fuerza** (lectura mayor a 800) durante **al menos 1 segundo**, **el buzzer se activa**, ya que una presión sostenida y firme indica que la persona lo hizo a propósito y no por accidente, y un segundo es lo bastante corto para que ayuda llegue rápido.',
+      'Una vez activado, el buzzer suena de forma **intermitente** (500 ms encendido y 500 ms apagado) **durante 10 segundos**, ya que un sonido intermitente llama más la atención que uno continuo y los 10 segundos dan tiempo suficiente para que las personas cercanas lo noten, sin que la alarma quede sonando indefinidamente.',
     ] },
   { name: 'Acceso', anchor: 'door', title: 'La puerta abre solo con tarjeta autorizada.', sensor: ['Lector NFC', 'MFRC522'], act: ['Servomotor', 'MG90S'], piezas: ['rfid', 'servo'], event: 'Tarjeta autorizada',
     rf: [
@@ -110,7 +110,7 @@ const MAPA = `<div class="mapa vidrio" data-a="6.2">
 </div>`;
 document.querySelectorAll('.slide.nodo').forEach(s => {
   const n = +s.dataset.node, d = NODOS[n - 1], demo = s.classList.contains('demo');
-  const largo = !!d.rf && d.rf.join('').length > 320;   // requerimientos con mucho texto: letra más chica
+  const letras = d.rf ? d.rf.join('').length : 0, largo = letras > 320, extenso = letras > 600;   // con mucho texto, letra más chica; con su porqué incluido, además tarjetas más anchas
   const paso = (rol, [a, b], cls = '') => `<li class="${cls}"><i>${rol}</i><b>${a}</b><span>${b}</span></li>`;
   s.innerHTML = `<div class="col">
     ${demo ? `<p class="eyebrow" data-a="0">${TEAM[n - 1].name}</p>` : ''}
@@ -118,8 +118,8 @@ document.querySelectorAll('.slide.nodo').forEach(s => {
     ${demo ? `<ol class="cadena" data-a=".6">${paso('Sensor', d.sensor)}${paso('Control', ['NodeMCU', 'ESP8266'], 'mcu')}${paso('Actuador', d.act)}</ol>`
       : `<p class="sub" data-a=".5">${d.title}</p>${n === 4 ? MAPA : ''}
     <div class="pasos" data-a=".8">${NODOS.map((_, i) => `<i class="${i + 1 < n ? 'hecho' : i + 1 === n ? 'aqui' : ''}"></i>`).join('')}</div>`}
-  </div>${demo && d.rf ? `<ol class="rf${largo ? ' largo' : ''}${largo && d.rf.length > 3 ? ' cuatro' : ''}">${d.rf.map((x, i) => `<li style="--i:${i}"><i>RF${i + 1}</i><p>${x.replace(/(\d) (?=(?:ms|cm|min|s)\b)/g, '$1&nbsp;').replace(/\+ #/g, '+&nbsp;#').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')}</p></li>`).join('')}</ol>` : ''}`;
-  if (demo && largo) s.style.setProperty('--sube', 'calc(96 * var(--u))');   // con mucho texto, el título sube más
+  </div>${demo && d.rf ? `<ol class="rf${largo ? ' largo' : ''}${largo && d.rf.length > 3 ? ' cuatro' : ''}${extenso ? ' extenso' : ''}">${d.rf.map((x, i) => `<li style="--i:${i}"><i>RF${i + 1}</i><p>${x.replace(/(\d) (?=(?:ms|cm|min|s)\b)/g, '$1&nbsp;').replace(/\+ #/g, '+&nbsp;#').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')}</p></li>`).join('')}</ol>` : ''}`;
+  if (demo && largo) s.style.setProperty('--sube', `calc(${extenso ? 126 : 96} * var(--u))`);   // con mucho texto, el título sube más
 });
 // los pasos de las 10:00 a las 10:15: cinco huellas de zapato, con la punta hacia abajo
 document.querySelectorAll('.huellas').forEach(h => { h.innerHTML = Array.from({ length: 5 }, (_, i) => `<svg style="--i:${i}" viewBox="0 0 10 16"><ellipse cx="5" cy="2.3" rx="2.3" ry="2.1"/><ellipse cx="5" cy="11.2" rx="3.9" ry="4.7"/></svg>`).join(''); });
