@@ -19,18 +19,39 @@ import { tarjeta } from './tarjeta.js';
 
 // Los cinco nodos (en el orden de TEAM): el beneficio para el pitch, y para la maqueta su sensor y su actuador
 // con el modelo que da el reporte de la Etapa 4 (piezas: sus modelos 3D en componentes.js, que flotan sobre las tarjetas).
-// rf: sus requerimientos funcionales [qué pasa, cuándo]; salen con un "siguiente" en la slide de quien lo presenta. Sin rf, esa slide no tiene segundo paso.
+// rf: sus requerimientos funcionales, con la frase completa del equipo (sin resumir) y las **palabras clave** resaltadas; salen con un "siguiente" en la slide de quien lo presenta. Sin rf, esa slide no tiene segundo paso.
 const NODOS = [
   { name: 'Iluminación', anchor: 'light', title: 'Luz inteligente que alumbra cuando oscurece.', sensor: ['Fotorresistencia', 'LDR'], act: ['Tira LED', 'WS2812B'], piezas: ['ldr', 'tira'], event: 'Luces encendidas',
-    rf: [['Enciende con un fade de 1 s', 'Luz bajo el umbral durante 2 s'], ['Se apaga', 'Luz sobre el umbral durante 2 s'], ['El estado no cambia', 'Cambio de luz de menos de 2 s'], ['Guarda un registro', 'En cada cambio de estado y cada 5 min']] },
+    rf: [
+      'Cuando la luz se mantiene **por debajo del umbral** de oscuridad durante **2 segundos seguidos** (al tapar la fotorresistencia), la tira LED **se enciende**.',
+      'Cuando la luz se mantiene **por encima del umbral** durante **2 segundos seguidos**, la tira LED **se apaga**.',
+      'Si el cambio de luz dura **menos de 2 segundos** (sombra o destello), la tira LED **no cambia de estado**.',
+    ] },
   { name: 'SOS', anchor: 'sos', title: 'Presionas y suena la alarma.', sensor: ['Sensor de fuerza', 'FSR 402'], act: ['Buzzer', 'Activo de 5 V'], piezas: ['fsr', 'buzzer'], event: 'Alerta activada',
-    rf: [['Se activa la alerta', 'Lectura mayor a 800 durante al menos 1 s'], ['El buzzer suena 10 s', '500 ms encendido y 500 ms apagado'], ['Se guarda cada alerta', 'Valor del sensor, duración, fecha y hora'], ['No se activa otra alerta', 'Mientras el sensor siga presionado']] },
+    rf: [
+      'Al **mantener presionado** el sensor de fuerza (lectura mayor a 800) durante **al menos 1 segundo**, el buzzer **se activa** en menos de 1 segundo después de cumplirse ese tiempo.',
+      'Si el sensor se presiona por **menos de 1 segundo**, el buzzer **no se activa**, para evitar activaciones accidentales.',
+      'Una vez activado, el buzzer suena de forma **intermitente** (500 ms encendido y 500 ms apagado) **durante 10 segundos** y después **se apaga automáticamente**.',
+    ] },
   { name: 'Acceso', anchor: 'door', title: 'La puerta abre solo con tarjeta autorizada.', sensor: ['Lector NFC', 'MFRC522'], act: ['Servomotor', 'MG90S'], piezas: ['rfid', 'servo'], event: 'Tarjeta autorizada',
-    rf: [['Se activa el servo', 'Con tarjeta válida'], ['La puerta abre', 'Unos 3 segundos'], ['Entrada negada', 'Con tarjeta inválida']] },
+    rf: [
+      '**Activación de servo** con **tarjeta válida**',
+      '**Apertura de puerta** por **tres segundos** aproximadamente',
+      '**Negación de entrada** con **tarjeta inválida**',
+    ] },
   { name: 'Ruta', anchor: 'route', title: 'La pantalla te dice qué camión llegó.', sensor: ['Sensor de color', 'TCS3200'], act: ['Pantalla OLED', 'SSD1306'], piezas: ['color', 'oled'], bruma: true, event: 'Ruta 2 detectada',
-    rf: [['Identifica el color', 'De 1 a 3 cm, en menos de 200 ms'], ['La OLED muestra texto y estado', 'Del color, en menos de 300 ms tras la lectura'], ['"Ruta no identificada" en la OLED', 'Si el color no es de una ruta registrada']] },
+    rf: [
+      '**Identificar el color** a una distancia de **1 a 3 cm** en **menos de 200 ms**.',
+      '**Mostrar el texto y estado** del color detectado en la pantalla en **menos de 300 ms** tras la lectura.',
+      'Si el color no corresponde a **ninguna ruta registrada**, la pantalla muestra la **última ruta** que fue registrada.',
+    ] },
   { name: 'Barrotes', anchor: 'bars', title: 'Sistema de seguridad para mantenimiento o emergencias.', sensor: ['Teclado 4x4', 'Keypad'], act: ['Motor a pasos', '28BYJ-48'], piezas: ['teclado', 'motor'], event: 'Barrotes arriba',
-    rf: [['Suben despacio, con rampa', 'Abajo, clave normal + ###'], ['Velocidad máxima, sin rampa', 'Abajo, clave de emergencia + #'], ['Bajan en modo tranquilo', 'Arriba, clave normal + #'], ['No se mueven y se registra', 'Clave incorrecta + #']] },
+    rf: [
+      '**Subida en modo tranquilo:** con los barrotes abajo, clave normal + # tres veces (1234###). Suben **despacio, con rampa**.',
+      '**Subida en modo emergencia:** con los barrotes abajo, clave de emergencia + # una vez. Suben a **velocidad máxima, sin rampa**.',
+      '**Bajada:** con los barrotes arriba, clave normal + # una vez. **Siempre** bajan en **modo tranquilo**. La clave de emergencia solo sirve para subir.',
+      '**Clave incorrecta:** clave equivocada + #. El motor **no se mueve** y el intento **se registra**.',
+    ] },
 ];
 // quiénes corren más riesgo al esperar solos (reporte de la Etapa 4: mujeres, adultos mayores, niños y estudiantes).
 // pos y zoom encuadran la cara de cada foto en su tarjeta
@@ -89,6 +110,7 @@ const MAPA = `<div class="mapa vidrio" data-a="6.2">
 </div>`;
 document.querySelectorAll('.slide.nodo').forEach(s => {
   const n = +s.dataset.node, d = NODOS[n - 1], demo = s.classList.contains('demo');
+  const largo = !!d.rf && d.rf.join('').length > 320;   // requerimientos con mucho texto: letra más chica
   const paso = (rol, [a, b], cls = '') => `<li class="${cls}"><i>${rol}</i><b>${a}</b><span>${b}</span></li>`;
   s.innerHTML = `<div class="col">
     ${demo ? `<p class="eyebrow" data-a="0">${TEAM[n - 1].name}</p>` : ''}
@@ -96,7 +118,8 @@ document.querySelectorAll('.slide.nodo').forEach(s => {
     ${demo ? `<ol class="cadena" data-a=".6">${paso('Sensor', d.sensor)}${paso('Control', ['NodeMCU', 'ESP8266'], 'mcu')}${paso('Actuador', d.act)}</ol>`
       : `<p class="sub" data-a=".5">${d.title}</p>${n === 4 ? MAPA : ''}
     <div class="pasos" data-a=".8">${NODOS.map((_, i) => `<i class="${i + 1 < n ? 'hecho' : i + 1 === n ? 'aqui' : ''}"></i>`).join('')}</div>`}
-  </div>${demo && d.rf ? `<ol class="rf">${d.rf.map(([b, c], i) => `<li style="--i:${i}"><i>RF${i + 1}</i><div><b>${b}</b><span>${c}</span></div></li>`).join('')}</ol>` : ''}`;
+  </div>${demo && d.rf ? `<ol class="rf${largo ? ' largo' : ''}${largo && d.rf.length > 3 ? ' cuatro' : ''}">${d.rf.map((x, i) => `<li style="--i:${i}"><i>RF${i + 1}</i><p>${x.replace(/(\d) (?=(?:ms|cm|min|s)\b)/g, '$1&nbsp;').replace(/\+ #/g, '+&nbsp;#').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')}</p></li>`).join('')}</ol>` : ''}`;
+  if (demo && largo) s.style.setProperty('--sube', 'calc(96 * var(--u))');   // con mucho texto, el título sube más
 });
 // los pasos de las 10:00 a las 10:15: cinco huellas de zapato, con la punta hacia abajo
 document.querySelectorAll('.huellas').forEach(h => { h.innerHTML = Array.from({ length: 5 }, (_, i) => `<svg style="--i:${i}" viewBox="0 0 10 16"><ellipse cx="5" cy="2.3" rx="2.3" ry="2.1"/><ellipse cx="5" cy="11.2" rx="3.9" ry="4.7"/></svg>`).join(''); });
@@ -172,6 +195,7 @@ function tint(n, k) {
   st.setProperty('--ink', `rgb(${mix([22, 38, 96], [255, 255, 255], n)})`);
   st.setProperty('--soft', `rgb(${mix([91, 101, 115], [198, 210, 234], n)})`);
   st.setProperty('--accent', `rgb(${mix([38, 125, 192], [143, 196, 255], n)})`);
+  st.setProperty('--fuerte', `rgb(${mix([8, 72, 168], [160, 206, 255], n)})`);   // palabras clave de los requerimientos: más oscuro que --accent de día, claro de noche
   st.setProperty('--line', `rgba(${mix([22, 38, 96], [255, 255, 255], n)},${(.16 + .08 * n).toFixed(3)})`);
 }
 const pc = v => (v * 100).toFixed(2) + '%';

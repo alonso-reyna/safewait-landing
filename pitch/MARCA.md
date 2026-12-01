@@ -23,7 +23,7 @@ Frases fijas: "Esperar ya no es un riesgo." (lema), "Un paradero inteligente, se
 - Filas de datos con fondo suave y esquinas redondas, nunca con líneas divisorias.
 - La maqueta azul es el producto (pitch y nodos); la de madera es la maqueta física (materiales y distribución).
 - Cuando cada integrante presenta su nodo, sobre cada tarjeta (Sensor, NodeMCU, Actuador) flota su componente real en 3D, a su propia escala. Giran despacio y hacen lo mismo que la maqueta: la tira enciende, el buzzer suena, el servo abre, la pantalla muestra el color, la tecla se oprime y el motor gira.
-- Los requerimientos funcionales de cada nodo salen con un "siguiente", en lugar de los componentes: tarjetas RF1, RF2... con lo que pasa en grande y cuándo pasa abajo. Las claves reales no se escriben.
+- Los requerimientos funcionales de cada nodo salen con un "siguiente", en lugar de los componentes: tarjetas RF1, RF2... con la frase completa que dio el equipo y las partes clave en negritas y azul fuerte (`--fuerte`: `#0848A8` de día, claro de noche), no en el azul de siempre, que en texto chico se lee mal. No se resumen: tienen que leerse como requerimientos (es la excepción a "una idea por slide").
 
 ## Movimiento
 
