@@ -23,10 +23,12 @@ import { tarjeta } from './tarjeta.js';
 const NODOS = [
   { name: 'Iluminación', anchor: 'light', title: 'Luz inteligente que alumbra cuando oscurece.', sensor: ['Fotorresistencia', 'LDR'], act: ['Tira LED', 'WS2812B'], piezas: ['ldr', 'tira'], event: 'Luces encendidas',
     rf: [['Enciende con un fade de 1 s', 'Luz bajo el umbral durante 2 s'], ['Se apaga', 'Luz sobre el umbral durante 2 s'], ['El estado no cambia', 'Cambio de luz de menos de 2 s'], ['Guarda un registro', 'En cada cambio de estado y cada 5 min']] },
-  { name: 'SOS', anchor: 'sos', title: 'Presionas y suena la alarma.', sensor: ['Sensor de fuerza', 'FSR 402'], act: ['Buzzer', 'Activo de 5 V'], piezas: ['fsr', 'buzzer'], event: 'Alerta activada' },
+  { name: 'SOS', anchor: 'sos', title: 'Presionas y suena la alarma.', sensor: ['Sensor de fuerza', 'FSR 402'], act: ['Buzzer', 'Activo de 5 V'], piezas: ['fsr', 'buzzer'], event: 'Alerta activada',
+    rf: [['Se activa la alerta', 'Lectura mayor a 800 durante al menos 1 s'], ['El buzzer suena 10 s', '500 ms encendido y 500 ms apagado'], ['Se guarda cada alerta', 'Valor del sensor, duración, fecha y hora'], ['No se activa otra alerta', 'Mientras el sensor siga presionado']] },
   { name: 'Acceso', anchor: 'door', title: 'La puerta abre solo con tarjeta autorizada.', sensor: ['Lector NFC', 'MFRC522'], act: ['Servomotor', 'MG90S'], piezas: ['rfid', 'servo'], event: 'Tarjeta autorizada',
     rf: [['Se activa el servo', 'Con tarjeta válida'], ['La puerta abre', 'Unos 3 segundos'], ['Entrada negada', 'Con tarjeta inválida']] },
-  { name: 'Ruta', anchor: 'route', title: 'La pantalla te dice qué camión llegó.', sensor: ['Sensor de color', 'TCS3200'], act: ['Pantalla OLED', 'SSD1306'], piezas: ['color', 'oled'], bruma: true, event: 'Ruta 2 detectada' },
+  { name: 'Ruta', anchor: 'route', title: 'La pantalla te dice qué camión llegó.', sensor: ['Sensor de color', 'TCS3200'], act: ['Pantalla OLED', 'SSD1306'], piezas: ['color', 'oled'], bruma: true, event: 'Ruta 2 detectada',
+    rf: [['Clasifica el color', 'Según su lectura RGB: rojo, verde o azul'], ['La OLED muestra el color', 'Con sus valores RGB'], ['Registra un color nuevo', 'Solo si se mantiene estable durante 2 s'], ['Guarda cada detección', 'Con sus valores RGB y la ruta de ese color']] },
   { name: 'Barrotes', anchor: 'bars', title: 'Sistema de seguridad para mantenimiento o emergencias.', sensor: ['Teclado 4x4', 'Keypad'], act: ['Motor a pasos', '28BYJ-48'], piezas: ['teclado', 'motor'], event: 'Barrotes arriba',
     rf: [['Suben despacio, con rampa', 'Abajo, clave normal + ###'], ['Velocidad máxima, sin rampa', 'Abajo, clave de emergencia + #'], ['Bajan en modo tranquilo', 'Arriba, clave normal + #'], ['No se mueven y se registra', 'Clave incorrecta + #']] },
 ];
