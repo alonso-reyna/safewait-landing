@@ -28,7 +28,7 @@ const NODOS = [
   { name: 'Acceso', anchor: 'door', title: 'La puerta abre solo con tarjeta autorizada.', sensor: ['Lector NFC', 'MFRC522'], act: ['Servomotor', 'MG90S'], piezas: ['rfid', 'servo'], event: 'Tarjeta autorizada',
     rf: [['Se activa el servo', 'Con tarjeta válida'], ['La puerta abre', 'Unos 3 segundos'], ['Entrada negada', 'Con tarjeta inválida']] },
   { name: 'Ruta', anchor: 'route', title: 'La pantalla te dice qué camión llegó.', sensor: ['Sensor de color', 'TCS3200'], act: ['Pantalla OLED', 'SSD1306'], piezas: ['color', 'oled'], bruma: true, event: 'Ruta 2 detectada',
-    rf: [['Clasifica el color', 'Según su lectura RGB: rojo, verde o azul'], ['La OLED muestra el color', 'Con sus valores RGB'], ['Registra un color nuevo', 'Solo si se mantiene estable durante 2 s'], ['Guarda cada detección', 'Con sus valores RGB y la ruta de ese color']] },
+    rf: [['Identifica el color', 'De 1 a 3 cm, en menos de 200 ms'], ['La OLED muestra texto y estado', 'Del color, en menos de 300 ms tras la lectura'], ['"Ruta no identificada" en la OLED', 'Si el color no es de una ruta registrada']] },
   { name: 'Barrotes', anchor: 'bars', title: 'Sistema de seguridad para mantenimiento o emergencias.', sensor: ['Teclado 4x4', 'Keypad'], act: ['Motor a pasos', '28BYJ-48'], piezas: ['teclado', 'motor'], event: 'Barrotes arriba',
     rf: [['Suben despacio, con rampa', 'Abajo, clave normal + ###'], ['Velocidad máxima, sin rampa', 'Abajo, clave de emergencia + #'], ['Bajan en modo tranquilo', 'Arriba, clave normal + #'], ['No se mueven y se registra', 'Clave incorrecta + #']] },
 ];
