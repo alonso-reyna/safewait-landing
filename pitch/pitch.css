@@ -209,6 +209,10 @@ h2.medio { font-size: calc(68 * var(--u)); }
 /* registro: el título arriba y chico; el flujo base de datos y dashboard al centro, grande */
 .titulo-reg { position: absolute; left: 50%; top: calc(92 * var(--u)); transform: translateX(-50%); white-space: nowrap; text-align: center; }
 .slide[data-id="registro"] .datos-viz { left: 50%; top: 55%; transform: translate(-50%, -50%) scale(1.3); }
+/* datos al iniciar: la captura del dashboard real, centrada bajo el título */
+.captura { position: absolute; left: 50%; top: calc(214 * var(--u)); transform: translateX(-50%); }
+.captura figure { margin: 0; padding: calc(12 * var(--u)); border-radius: calc(26 * var(--u)); }
+.captura img { display: block; height: calc(710 * var(--u)); width: auto; border-radius: calc(16 * var(--u)); }
 .datos-viz { position: absolute; left: calc(690 * var(--u)); top: 52%; transform: translateY(-50%); display: flex; align-items: center; }
 .cab { display: flex; align-items: center; gap: calc(12 * var(--u)); font-family: var(--head); font-size: calc(25 * var(--u)); line-height: 1; font-weight: 600; letter-spacing: -.015em; }
 .cab svg { width: calc(28 * var(--u)); height: calc(28 * var(--u)); fill: none; stroke: var(--blue); stroke-width: 1.8; }
