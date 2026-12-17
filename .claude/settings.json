@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(railway up*)",
+      "Bash(* railway up*)",
+      "Bash(npx railway up*)",
+      "Bash(git push * main)",
+      "Bash(git push * main *)",
+      "Bash(git push *:main)",
+      "Bash(git push *:main *)",
+      "Bash(git * --hard*)",
+      "Bash(git checkout -- *)",
+      "Bash(git stash drop *)",
+      "Bash(git clean *)",
+      "Bash(git restore *)",
+      "Bash(gh pr merge *)",
+      "Bash(gh api *merge*)",
+      "Edit(/.claude/settings*.json)"
+    ]
+  }
+}
